@@ -50,6 +50,7 @@ import {
   toVec3,
 } from './utils';
 import {GameState} from './utils/helper';
+import {tapVibrateLong, tapVibrateShort} from './utils/taptap';
 
 // Module-scope static configs for <Canvas> (never inline objects on <Canvas>).
 const CANVAS_DPR: [number, number] = [1, 1.5];
@@ -2216,7 +2217,7 @@ function ScenePreloader({
     };
 
     preloadFonts();
-    fontTimeoutId = window.setTimeout(markFontsReady, 2800);
+    fontTimeoutId = window.setTimeout(markFontsReady, 900);
 
     return () => {
       cancelled = true;
@@ -2732,6 +2733,11 @@ function Scene({
           }
           gameAudio.playPotHit(false, p.combo, p.ringsPassed);
           gameAudio.playApplauseAndCheer(p.ringsPassed > 0);
+          if (p.ringsPassed > 0 || p.combo >= 3) {
+            tapVibrateLong();
+          } else {
+            tapVibrateShort('medium');
+          }
         } else {
           if (p.ringsPassed > 0) {
             const ringEarLabels = ['穿环绝技·贯耳!', '双美并臻·贯耳!'];
@@ -2742,6 +2748,7 @@ function Scene({
           }
           gameAudio.playPotHit(true, p.combo, p.ringsPassed);
           gameAudio.playApplauseAndCheer(true);
+          tapVibrateLong();
         }
 
         const earOffsetZ =
@@ -2797,6 +2804,7 @@ function Scene({
           label = '穿环未入壶';
         }
         gameAudio.playErrorBuzz();
+        tapVibrateShort('heavy');
         const yaw = clamp(p.arrowYaw, -Math.PI, Math.PI);
         const settledYaw = Number.isFinite(yaw) ? yaw : 0;
 
@@ -4265,6 +4273,7 @@ function Scene({
           const bodyName = other.rigidBodyObject?.name ?? '';
           if (bodyName === 'pot_body') {
             gameAudio.playSwordClash();
+            tapVibrateShort('light');
             p.shakeDuration = 0.16;
             p.shakeTime = 0.16;
             p.shakeStrength = 0.026;

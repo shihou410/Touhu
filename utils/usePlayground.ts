@@ -183,9 +183,18 @@ export function usePlayground(options?: {enabled?: boolean}) {
 
     const initSDK = async () => {
       try {
+        const isTapTapEnv =
+          typeof (window as any).tap !== 'undefined';
+        const isInIframe = window.parent && window.parent !== window;
         const isSandboxPreview =
           window.location.hostname === 'test.com' ||
           (window as any).__PLAYGROUND_PREVIEW__ === true;
+
+        if (isTapTapEnv || (!isInIframe && !isSandboxPreview)) {
+          bufferedSdk.markUnavailable();
+          setIsReady(true);
+          return;
+        }
 
         if (isSandboxPreview) {
           console.log(

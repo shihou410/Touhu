@@ -1546,6 +1546,8 @@ export interface OverlayCanvasProps {
   onReplayWave: () => void;
   onQuitToMenu: () => void;
   onResetGame: () => void;
+  onOpenLeaderboard?: () => void;
+  onShareGame?: () => void;
 }
 
 export function OverlayCanvas(props: OverlayCanvasProps) {
@@ -1656,10 +1658,14 @@ export function OverlayCanvas(props: OverlayCanvasProps) {
       // Primary "开始游戏" button placed cleanly near the bottom
       const btnW = Math.min(isShortLand ? 204 : 236, vw - 64);
       const btnH = isShortLand ? 46 : 56;
+      const subBtnH = isShortLand ? 34 : 38;
+      const subGap = 10;
+      const hasSubActions = Boolean(p.onOpenLeaderboard || p.onShareGame);
+      const extraSubSpace = hasSubActions ? subBtnH + subGap : 0;
       const btnX = Math.round(centerX - btnW * 0.5);
-      const bottomMargin = Math.max(isShortLand ? 22 : isCompact ? 42 : 54, safe.bottom + 16);
+      const bottomMargin = Math.max(isShortLand ? 16 : isCompact ? 34 : 44, safe.bottom + 14);
       const btnY = Math.round(
-        Math.max(titleY + (isShortLand ? 64 : 86), vh - btnH - bottomMargin),
+        Math.max(titleY + (isShortLand ? 56 : 78), vh - btnH - extraSubSpace - bottomMargin),
       );
 
       const startBtn: CanvasButtonRect = {
@@ -1683,6 +1689,48 @@ export function OverlayCanvas(props: OverlayCanvasProps) {
         focused: focusIdxRef.current === 0,
         fontSize: isShortLand ? 18 : 21,
       });
+
+      if (hasSubActions) {
+        const subRowY = btnY + btnH + subGap;
+        const subHalfW = Math.floor((btnW - subGap) * 0.5);
+        if (p.onOpenLeaderboard && p.onShareGame) {
+          const rankBtn: CanvasButtonRect = {
+            id: 'start_rank',
+            x: btnX,
+            y: subRowY,
+            w: subHalfW,
+            h: subBtnH,
+            onClick: p.onOpenLeaderboard,
+          };
+          const shareBtn: CanvasButtonRect = {
+            id: 'start_share',
+            x: btnX + subHalfW + subGap,
+            y: subRowY,
+            w: btnW - subHalfW - subGap,
+            h: subBtnH,
+            onClick: p.onShareGame,
+          };
+          buttons.push(rankBtn, shareBtn);
+          drawCanvasButton(ctx, {
+            ...rankBtn,
+            label: '排行榜',
+            variant: 'pill',
+            hovered: hoverIdRef.current === rankBtn.id,
+            pressed: pressIdRef.current === rankBtn.id,
+            focused: focusIdxRef.current === 1,
+            fontSize: isShortLand ? 13 : 14,
+          });
+          drawCanvasButton(ctx, {
+            ...shareBtn,
+            label: '分享好友',
+            variant: 'pill',
+            hovered: hoverIdRef.current === shareBtn.id,
+            pressed: pressIdRef.current === shareBtn.id,
+            focused: focusIdxRef.current === 2,
+            fontSize: isShortLand ? 13 : 14,
+          });
+        }
+      }
     } else if (p.modal === 'PAUSE') {
       const cardH = isShortLand ? 214 : 342;
       const cx = Math.round((vw - cardW) * 0.5);
@@ -2052,7 +2100,10 @@ export function OverlayCanvas(props: OverlayCanvasProps) {
         fontSize: isShortLand ? 16 : 17,
       });
     } else if (p.modal === 'GAME_OVER') {
-      const cardH = isShortLand ? 206 : 336;
+      const hasSocialActions = Boolean(p.onOpenLeaderboard && p.onShareGame);
+      const cardH = isShortLand
+        ? hasSocialActions ? 254 : 206
+        : hasSocialActions ? 392 : 336;
       const cx = Math.round((vw - cardW) * 0.5);
       const cy = Math.max(safe.top + 10, Math.round((vh - cardH) * 0.5));
 
@@ -2168,6 +2219,46 @@ export function OverlayCanvas(props: OverlayCanvasProps) {
         focused: focusIdxRef.current === 1,
         fontSize: isShortLand ? 15 : 15,
       });
+
+      if (hasSocialActions && p.onOpenLeaderboard && p.onShareGame) {
+        const socialY = isShortLand ? overBtnY + 54 : cy + 318;
+        const socialH = isShortLand ? 40 : 44;
+        const rankBtn: CanvasButtonRect = {
+          id: 'over_rank',
+          x: cx + padX,
+          y: socialY,
+          w: overHalfW,
+          h: socialH,
+          onClick: p.onOpenLeaderboard,
+        };
+        const shareBtn: CanvasButtonRect = {
+          id: 'over_share',
+          x: cx + padX + overHalfW + overGap,
+          y: socialY,
+          w: innerW - overHalfW - overGap,
+          h: socialH,
+          onClick: p.onShareGame,
+        };
+        buttons.push(rankBtn, shareBtn);
+        drawCanvasButton(ctx, {
+          ...rankBtn,
+          label: '排行榜',
+          variant: 'pill',
+          hovered: hoverIdRef.current === rankBtn.id,
+          pressed: pressIdRef.current === rankBtn.id,
+          focused: focusIdxRef.current === 2,
+          fontSize: 15,
+        });
+        drawCanvasButton(ctx, {
+          ...shareBtn,
+          label: '分享战绩',
+          variant: 'pill',
+          hovered: hoverIdRef.current === shareBtn.id,
+          pressed: pressIdRef.current === shareBtn.id,
+          focused: focusIdxRef.current === 3,
+          fontSize: 15,
+        });
+      }
     }
 
     buttonsRef.current = buttons;

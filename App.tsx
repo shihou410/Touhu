@@ -15,6 +15,15 @@ import type {GuideAnchorState, RoundHudState} from './types';
 import BackgroundMusic from './utils/BackgroundMusic';
 import {gameAudio, GameState, useIsMobile} from './utils/helper';
 import {
+  openTapLeaderboard,
+  registerTapLifecycle,
+  registerTapShareListener,
+  showTapShareboard,
+  submitTapLeaderboardScore,
+  tapVibrateShort,
+  TAPTAP_LEADERBOARD_ID,
+} from './utils/taptap';
+import {
   usePlayground,
   usePlaygroundGameLifecycle,
   usePlaygroundResume,
@@ -90,6 +99,21 @@ export default function App() {
     gameAudio.setVolume(getConfig('defaultSfxVolume'));
   }, []);
 
+  const [isAppHidden, setIsAppHidden] = useState(false);
+  useEffect(() => {
+    return registerTapLifecycle({
+      onHide: () => {
+        setIsAppHidden(true);
+        if (gameStateRef.current.status === 'PLAYING') {
+          setIsGameMenuOpen(true);
+        }
+      },
+      onShow: () => {
+        setIsAppHidden(false);
+      },
+    });
+  }, []);
+
   const handleLoadProgress = useCallback((pct: number, text: string) => {
     setLoadProgress((prev) => Math.max(prev, pct));
     setLoadStatusText(text);
@@ -107,7 +131,24 @@ export default function App() {
   useEffect(() => {
     if (!sceneReady) return;
     const id = window.setTimeout(() => setShowLoading(false), 520);
-    return () => window.clearTimeout(id);
+    const handleOpenLeaderboard = useCallback(() => {
+    tapVibrateShort('light');
+    gameAudio.playCrispClick();
+    openTapLeaderboard(TAPTAP_LEADERBOARD_ID);
+  }, []);
+
+  const handleShareGame = useCallback(() => {
+    tapVibrateShort('light');
+    gameAudio.playCrispClick();
+    showTapShareboard({
+      sceneParam: JSON.stringify({
+        wave: roundHud.wave,
+        score: gameStateRef.current.score,
+      }),
+    });
+  }, [roundHud.wave]);
+
+  return () => window.clearTimeout(id);
   }, [sceneReady]);
 
   useEffect(() => {
@@ -117,12 +158,17 @@ export default function App() {
     }
   }, [gameState.level]);
 
-  // Status SFX stingers
+  // Status SFX stingers + TapTap leaderboard auto-submit on game over
   useEffect(() => {
     if (gameState.status === 'GAME_OVER') {
       gameAudio.playDefeatMotif();
+      submitTapLeaderboardScore(TAPTAP_LEADERBOARD_ID, gameStateRef.current.score);
     }
   }, [gameState.status]);
+
+  useEffect(() => {
+    return registerTapShareListener();
+  }, []);
 
   useEffect(() => {
     const canHandleBackKey =
@@ -162,7 +208,24 @@ export default function App() {
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    const handleOpenLeaderboard = useCallback(() => {
+    tapVibrateShort('light');
+    gameAudio.playCrispClick();
+    openTapLeaderboard(TAPTAP_LEADERBOARD_ID);
+  }, []);
+
+  const handleShareGame = useCallback(() => {
+    tapVibrateShort('light');
+    gameAudio.playCrispClick();
+    showTapShareboard({
+      sceneParam: JSON.stringify({
+        wave: roundHud.wave,
+        score: gameStateRef.current.score,
+      }),
+    });
+  }, [roundHud.wave]);
+
+  return () => window.removeEventListener('keydown', onKeyDown);
   }, [isHowToPlayOpen, exitChat]);
 
   const startRun = useCallback(
@@ -192,6 +255,7 @@ export default function App() {
   );
 
   const initGame = useCallback(() => {
+    tapVibrateShort('light');
     gameAudio.playConfirmSelect();
     if (persistenceEnabled && !runWonRef.current) {
       startRun(gameStateRef.current.level, levelStartScoreRef.current);
@@ -201,11 +265,13 @@ export default function App() {
   }, [startRun, persistenceEnabled]);
 
   const resetGame = useCallback(() => {
+    tapVibrateShort('light');
     gameAudio.playConfirmSelect();
     startRun(1, 0);
   }, [startRun]);
 
   const handleQuitToMenu = useCallback(() => {
+    tapVibrateShort('light');
     gameAudio.playCrispClick();
     setIsGameMenuOpen(false);
     setIsHowToPlayOpen(false);
@@ -227,9 +293,11 @@ export default function App() {
     }
   }, [sceneReady, initGame]);
 
-  const isPhysicsPaused = isGameMenuOpen || isHowToPlayOpen;
+  const isPhysicsPaused = isGameMenuOpen || isHowToPlayOpen || isAppHidden;
   const isMusicPlaying =
-    ['PLAYING', 'PAUSED'].includes(gameState.status) && !isPhysicsPaused;
+    ['PLAYING', 'PAUSED'].includes(gameState.status) &&
+    !isPhysicsPaused &&
+    !isAppHidden;
 
   let activeModal: ActiveCanvasModal = 'NONE';
   if (sceneReady) {
@@ -244,16 +312,28 @@ export default function App() {
     }
   }
 
+  const handleOpenLeaderboard = useCallback(() => {
+    tapVibrateShort('light');
+    gameAudio.playCrispClick();
+    openTapLeaderboard(TAPTAP_LEADERBOARD_ID);
+  }, []);
+
+  const handleShareGame = useCallback(() => {
+    tapVibrateShort('light');
+    gameAudio.playCrispClick();
+    showTapShareboard({
+      sceneParam: JSON.stringify({
+        wave: roundHud.wave,
+        score: gameStateRef.current.score,
+      }),
+    });
+  }, [roundHud.wave]);
+
   return (
     <div
       className="fixed inset-0 overflow-hidden touch-none flex flex-col bg-[#1c1411] text-[#f7f0e0] select-none"
       style={{fontFamily: THEME.titleFontFamily}}>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap"
-      />
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap');
         @keyframes hudReveal {
           from { opacity: 0; transform: translateY(-6px); }
           to { opacity: 1; transform: translateY(0); }
@@ -356,6 +436,8 @@ export default function App() {
         }}
         onQuitToMenu={handleQuitToMenu}
         onResetGame={resetGame}
+        onOpenLeaderboard={handleOpenLeaderboard}
+        onShareGame={handleShareGame}
       />
     </div>
   );
