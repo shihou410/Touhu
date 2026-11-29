@@ -1199,7 +1199,7 @@ class GameAudio {
       bp.Q.setValueAtTime(1.8 + Math.random() * 1.4, t);
 
       const g = ctx.createGain();
-      const peak = (big ? 0.26 : 0.21) * envFade * (0.7 + Math.random() * 0.5);
+      const peak = (big ? 0.56 : 0.46) * envFade * (0.75 + Math.random() * 0.45);
       g.gain.setValueAtTime(peak, t);
       g.gain.exponentialRampToValueAtTime(0.0001, t + clapDur);
 
@@ -1213,15 +1213,15 @@ class GameAudio {
     // 2. Warm crowd cheer swell ("Bravo / 好!") using formant-filtered rising voices
     const cheerVoices = big
       ? [
-          {f0: 290, f1: 440, delay: 0.03, dur: 0.72, gain: 0.11},
-          {f0: 380, f1: 580, delay: 0.07, dur: 0.76, gain: 0.11},
-          {f0: 490, f1: 720, delay: 0.11, dur: 0.68, gain: 0.09},
-          {f0: 620, f1: 880, delay: 0.15, dur: 0.58, gain: 0.075},
+          {f0: 290, f1: 440, delay: 0.03, dur: 0.72, gain: 0.22},
+          {f0: 380, f1: 580, delay: 0.07, dur: 0.76, gain: 0.22},
+          {f0: 490, f1: 720, delay: 0.11, dur: 0.68, gain: 0.18},
+          {f0: 620, f1: 880, delay: 0.15, dur: 0.58, gain: 0.15},
         ]
       : [
-          {f0: 310, f1: 450, delay: 0.04, dur: 0.56, gain: 0.095},
-          {f0: 410, f1: 590, delay: 0.08, dur: 0.60, gain: 0.095},
-          {f0: 520, f1: 710, delay: 0.12, dur: 0.52, gain: 0.075},
+          {f0: 310, f1: 450, delay: 0.04, dur: 0.56, gain: 0.19},
+          {f0: 410, f1: 590, delay: 0.08, dur: 0.60, gain: 0.19},
+          {f0: 520, f1: 710, delay: 0.12, dur: 0.52, gain: 0.15},
         ];
 
     cheerVoices.forEach((v) => {

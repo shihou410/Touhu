@@ -307,12 +307,10 @@ function SlingshotRig({
 
         {/* Turned Rosewood Baluster Post */}
         <mesh geometry={pillarGeo} castShadow receiveShadow>
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             color="#611e14"
-            roughness={0.34}
-            metalness={0.06}
-            clearcoat={0.6}
-            clearcoatRoughness={0.2}
+            roughness={0.28}
+            metalness={0.08}
           />
         </mesh>
 
@@ -333,21 +331,17 @@ function SlingshotRig({
 
         {/* Graceful Curved Rosewood Fork Arms */}
         <mesh geometry={leftArmGeo} castShadow receiveShadow>
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             color="#692116"
-            roughness={0.34}
-            metalness={0.05}
-            clearcoat={0.58}
-            clearcoatRoughness={0.2}
+            roughness={0.28}
+            metalness={0.08}
           />
         </mesh>
         <mesh geometry={rightArmGeo} castShadow receiveShadow>
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             color="#692116"
-            roughness={0.34}
-            metalness={0.05}
-            clearcoat={0.58}
-            clearcoatRoughness={0.2}
+            roughness={0.28}
+            metalness={0.08}
           />
         </mesh>
 
@@ -1023,12 +1017,10 @@ function PitchPot({
 
         {/* Sculpted Qinghua Porcelain Vase Body (LatheGeometry with floral glaze texture) */}
         <mesh geometry={vaseGeo} castShadow receiveShadow>
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             map={vaseTex}
-            roughness={0.18}
-            metalness={0.05}
-            clearcoat={0.85}
-            clearcoatRoughness={0.12}
+            roughness={0.16}
+            metalness={0.08}
             side={THREE.DoubleSide}
           />
         </mesh>
@@ -1065,10 +1057,10 @@ function PitchPot({
         <group position={[0, 1.11, 0.315]}>
           <mesh castShadow>
             <cylinderGeometry args={[0.088, 0.088, 0.15, 20, 1, true]} />
-            <meshPhysicalMaterial
+            <meshStandardMaterial
               color="#f3efe3"
-              roughness={0.2}
-              clearcoat={0.8}
+              roughness={0.18}
+              metalness={0.06}
               side={THREE.DoubleSide}
             />
           </mesh>
@@ -1101,10 +1093,10 @@ function PitchPot({
         <group position={[0, 1.11, -0.315]}>
           <mesh castShadow>
             <cylinderGeometry args={[0.088, 0.088, 0.15, 20, 1, true]} />
-            <meshPhysicalMaterial
+            <meshStandardMaterial
               color="#f3efe3"
-              roughness={0.2}
-              clearcoat={0.8}
+              roughness={0.18}
+              metalness={0.06}
               side={THREE.DoubleSide}
             />
           </mesh>
@@ -4426,7 +4418,7 @@ export function Game({
       } catch (err) {
         console.error(err);
         setWebGlAvailable(false);
-        return new Promise<never>(() => {});
+        return new Promise<never>(() => {}) as unknown as THREE.WebGLRenderer;
       }
     },
     [],
@@ -4483,7 +4475,7 @@ export function Game({
                 />
               </Physics>
 
-              <EffectComposer>
+              <EffectComposer multisampling={0}>
                 <Bloom
                   luminanceThreshold={1.05}
                   luminanceSmoothing={0.85}

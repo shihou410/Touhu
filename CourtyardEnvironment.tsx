@@ -131,12 +131,10 @@ export function ArrowVisual({
         position={[0, 0, 0.011]}
         rotation={[Math.PI / 2, 0, 0]}
         castShadow>
-        <meshPhysicalMaterial
+        <meshStandardMaterial
           color="#96281c"
-          roughness={0.34}
-          metalness={0.04}
-          clearcoat={0.65}
-          clearcoatRoughness={0.2}
+          roughness={0.28}
+          metalness={0.08}
         />
       </mesh>
 
@@ -370,6 +368,9 @@ function createWaterNormalTexture(): THREE.DataTexture {
   const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
+  tex.generateMipmaps = false;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
   tex.repeat.set(2.4, 15.6);
   tex.needsUpdate = true;
   return tex;
@@ -466,14 +467,6 @@ function HangingLantern({
           <coneGeometry args={[0.035, 0.22, 8]} />
           <meshStandardMaterial color="#8f1810" roughness={0.65} />
         </mesh>
-        <pointLight
-          color="#ff7b3b"
-          intensity={2.6}
-          distance={4.8}
-          decay={1.6}
-          position={[0, -0.43, 0.1]}
-          castShadow={false}
-        />
       </group>
     </group>
   );
@@ -529,14 +522,6 @@ function StoneLantern({position}: {position: [number, number, number]}) {
         <sphereGeometry args={[0.07, 10, 10]} />
         <meshStandardMaterial color="#8f856b" roughness={0.62} metalness={0.18} />
       </mesh>
-      <pointLight
-        color="#ffe2b0"
-        intensity={1.15}
-        distance={3.8}
-        decay={1.8}
-        position={[0, 1.32, 0]}
-        castShadow={false}
-      />
     </group>
   );
 }
@@ -1463,17 +1448,15 @@ function LotusPond({isPaused}: {isPaused: boolean}) {
       {/* Shimmering Flowing & Rippling Jade-Teal Water Surface */}
       <mesh position={[-3.0, 0.006, 2.6]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry ref={waterGeoRef} args={[3.35, 22.1, 14, 60]} />
-        <meshPhysicalMaterial
+        <meshStandardMaterial
           color="#246e66"
           map={waterFlowTex}
           normalMap={waterNormalTex}
           normalScale={waterNormalScale}
-          roughness={0.07}
-          metalness={0.18}
-          clearcoat={1.0}
-          clearcoatRoughness={0.06}
+          roughness={0.12}
+          metalness={0.22}
           transparent
-          opacity={0.82}
+          opacity={0.85}
         />
       </mesh>
       {/* Concentric Expanding Water Ripples across the Pond Surface */}
@@ -1615,13 +1598,11 @@ function ArrowQuiverStand({
 
       {/* Sculpted Hollow Rosewood Quiver Barrel */}
       <mesh geometry={barrelGeo} castShadow receiveShadow>
-        <meshPhysicalMaterial
+        <meshStandardMaterial
           map={woodTex}
           color="#571a11"
-          roughness={0.34}
-          metalness={0.06}
-          clearcoat={0.55}
-          clearcoatRoughness={0.22}
+          roughness={0.28}
+          metalness={0.08}
         />
       </mesh>
 
@@ -2061,10 +2042,10 @@ function CeramicPlanter({
       {/* Porcelain Pot Body */}
       <mesh position={[0, 0.25, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.28, 0.21, 0.38, 16]} />
-        <meshPhysicalMaterial
+        <meshStandardMaterial
           color={variant === 'lotus_vat' ? '#e6eef7' : '#d9e7f5'}
-          roughness={0.2}
-          clearcoat={0.85}
+          roughness={0.18}
+          metalness={0.06}
         />
       </mesh>
       {/* Blue Cobalt Rim Bands */}
@@ -2152,11 +2133,11 @@ function GardenTeaSet({
       </mesh>
       <mesh position={[0, 0.68, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.56, 0.54, 0.065, 20]} />
-        <meshPhysicalMaterial
+        <meshStandardMaterial
           map={woodTex}
           color="#631f14"
-          roughness={0.32}
-          clearcoat={0.65}
+          roughness={0.28}
+          metalness={0.06}
         />
       </mesh>
       <mesh position={[0, 0.71, 0]} rotation={[Math.PI / 2, 0, 0]}>
@@ -2171,7 +2152,7 @@ function GardenTeaSet({
       </mesh>
       <mesh position={[-0.04, 0.79, -0.02]} castShadow>
         <sphereGeometry args={[0.075, 12, 10]} />
-        <meshPhysicalMaterial color="#8fb8a6" roughness={0.18} clearcoat={0.85} />
+        <meshStandardMaterial color="#8fb8a6" roughness={0.16} metalness={0.08} />
       </mesh>
       <mesh position={[-0.04, 0.87, -0.02]}>
         <sphereGeometry args={[0.025, 8, 8]} />
@@ -2179,11 +2160,11 @@ function GardenTeaSet({
       </mesh>
       <mesh position={[0.09, 0.755, 0.06]} castShadow>
         <cylinderGeometry args={[0.032, 0.022, 0.042, 10]} />
-        <meshPhysicalMaterial color="#8fb8a6" roughness={0.18} clearcoat={0.85} />
+        <meshStandardMaterial color="#8fb8a6" roughness={0.16} metalness={0.08} />
       </mesh>
       <mesh position={[0.06, 0.755, -0.08]} castShadow>
         <cylinderGeometry args={[0.032, 0.022, 0.042, 10]} />
-        <meshPhysicalMaterial color="#8fb8a6" roughness={0.18} clearcoat={0.85} />
+        <meshStandardMaterial color="#8fb8a6" roughness={0.16} metalness={0.08} />
       </mesh>
 
       {/* Two Carved Celadon-Stone Drum Stools (鼓凳) */}
