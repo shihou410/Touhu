@@ -131,24 +131,7 @@ export default function App() {
   useEffect(() => {
     if (!sceneReady) return;
     const id = window.setTimeout(() => setShowLoading(false), 520);
-    const handleOpenLeaderboard = useCallback(() => {
-    tapVibrateShort('light');
-    gameAudio.playCrispClick();
-    openTapLeaderboard(TAPTAP_LEADERBOARD_ID);
-  }, []);
-
-  const handleShareGame = useCallback(() => {
-    tapVibrateShort('light');
-    gameAudio.playCrispClick();
-    showTapShareboard({
-      sceneParam: JSON.stringify({
-        wave: roundHud.wave,
-        score: gameStateRef.current.score,
-      }),
-    });
-  }, [roundHud.wave]);
-
-  return () => window.clearTimeout(id);
+    return () => window.clearTimeout(id);
   }, [sceneReady]);
 
   useEffect(() => {
@@ -208,24 +191,7 @@ export default function App() {
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    const handleOpenLeaderboard = useCallback(() => {
-    tapVibrateShort('light');
-    gameAudio.playCrispClick();
-    openTapLeaderboard(TAPTAP_LEADERBOARD_ID);
-  }, []);
-
-  const handleShareGame = useCallback(() => {
-    tapVibrateShort('light');
-    gameAudio.playCrispClick();
-    showTapShareboard({
-      sceneParam: JSON.stringify({
-        wave: roundHud.wave,
-        score: gameStateRef.current.score,
-      }),
-    });
-  }, [roundHud.wave]);
-
-  return () => window.removeEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [isHowToPlayOpen, exitChat]);
 
   const startRun = useCallback(

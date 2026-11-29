@@ -32,6 +32,7 @@ pnpm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+*.zip
 
 # OS generated files
 .DS_Store
